@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1f">
+<title>听书能力检测</title>
+<style>
+  :root {
+    --bg: #141416; --card: #1f1f24; --card2: #26262d; --line: #34343d;
+    --text: #f2f1ee; --muted: #9a9aa6; --accent: #e8b96a; --ok: #7fd1a0; --bad: #ef8b8b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 24px 18px 80px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; max-width: 820px; margin-inline: auto;
+  }
+  h1 { font-size: 26px; margin: 0 0 6px; font-weight: 600; letter-spacing: .02em; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 20px; margin-bottom: 16px;
+  }
+  .card h2 { font-size: 17px; margin: 0 0 4px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card p { color: var(--muted); font-size: 14px; margin: 4px 0 14px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; flex: none; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  button {
+    font: inherit; font-size: 15px; border: 0; border-radius: 12px; padding: 12px 18px;
+    background: var(--card2); color: var(--text); margin: 0 8px 8px 0; cursor: pointer;
+    border: 1px solid var(--line); transition: .15s;
+  }
+  button:active { transform: scale(.97); opacity: .8; }
+  button.primary { background: var(--accent); color: #241a08; border-color: transparent; font-weight: 600; }
+  select, input[type=range] { font: inherit; color: var(--text); background: var(--card2);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-width: 100%; }
+  #voices { min-height: 46px; margin-bottom: 10px; }
+  .log {
+    background: #0e0e11; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    height: 180px; overflow: auto; font-family: ui-monospace, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.5; color: #c9c9d4; white-space: pre-wrap; word-break: break-word;
+  }
+  .kv { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; font-size: 13.5px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .kv div:nth-child(even) { word-break: break-all; }
+  .tip { background: rgba(232,185,106,.08); border: 1px solid rgba(232,185,106,.25);
+    color: #ecd3a4; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin-top: 10px; }
+  .timer { font-size: 34px; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  audio { width: 100%; margin-top: 10px; }
+  .voice-item { font-size: 12px; color: var(--muted); padding: 2px 0; }
+  @media (min-width: 700px) { body { padding-top: 44px; } h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+  <h1>听书能力检测</h1>
+  <div class="sub">在华为平板上打开本页,依次点按下面的测试,然后把最下方的报告复制给我。</div>
+  <a href="lab.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(232,185,106,.1);border:1px solid rgba(232,185,106,.28);color:#ecd3a4;border-radius:16px;padding:15px 18px;margin-bottom:18px;text-decoration:none;font-size:14px;">
+    <span>声音对比:8 种读法,挑一个你最喜欢的</span><span style="font-size:18px">→</span>
+  </a>
+
+  <div class="card">
+    <h2><span class="dot" id="d-env"></span>一、运行环境</h2>
+    <div class="kv" id="env"></div>
+    <div class="tip" id="verdict">正在检测…</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" id="d-tts"></span>二、系统语音(离线)</h2>
+    <p>这是平板自带的语音引擎。如果有中文声音,说明不联网也能朗读。</p>
+    <div id="voices">正在加载语音列表…</div>
+    <select id="voiceSelect" style="width:100%;margin-bottom:10px"></select>
+    <div class="row">
+      <button class="primary" onclick="speakTest()">朗读一段</button>
+      <button onclick="stopSpeak()">停止</button>
+    </div>
+    <div class="log" id="ttsLog">等待测试…</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" id="d-bg"></span>三、系统语音·锁屏测试</h2>
+    <p>点击后朗读约 40 秒。请立刻锁屏,等 20 秒再解锁回来,看看朗读有没有中断。</p>
+    <div class="timer" id="ttsTimer">00:00</div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" onclick="startTtsBg()">开始并锁屏</button>
+      <button onclick="stopSpeak()">停止</button>
+    </div>
+    <div class="log" id="bgLog" style="margin-top:10px">等待测试…</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" id="d-audio"></span>四、音频播放·锁屏测试</h2>
+    <p>用一段真实朗读音频测试:点播放后锁屏 20 秒,回来看计时和进度是否还在走。</p>
+    <div class="timer" id="audioTimer">00:00</div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" onclick="startAudioBg()">播放并锁屏</button>
+      <button onclick="toggleAudioLoop()">循环:关</button>
+      <button onclick="stopAudio()">停止</button>
+    </div>
+    <audio id="audio" controls src="sample.mp3" preload="auto"></audio>
+    <div class="log" id="audioLog" style="margin-top:10px">等待测试…</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot" id="d-online"></span>五、自然语音(神经网络)</h2>
+    <p>听一下这个声音是否柔和。它由这台电脑上的语音服务生成,平板只需和电脑连同一个 Wi-Fi。</p>
+    <div class="row">
+      <button class="primary" onclick="testNeural()">试听晓晓(推荐)</button>
+    </div>
+    <div class="log" id="onlineLog">等待测试…</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>六、能力对照</h2>
+    <div class="kv" id="caps"></div>
+  </div>
+
+  <div class="card">
+    <h2>完整报告</h2>
+    <p>全部测完后点这里,然后把文字发给我。</p>
+    <div class="row">
+      <button class="primary" onclick="copyReport()">复制报告</button>
+      <button onclick="resetLogs()">清空报告</button>
+    </div>
+    <div class="log" id="report" style="height:260px;margin-top:10px"></div>
+  </div>
+
+<script>
+const logs = [];
+function log(cat, msg) {
+  const t = new Date().toTimeString().slice(0, 8);
+  const line = `[${t}] ${cat}: ${msg}`;
+  logs.push(line);
+  const el = document.getElementById('report');
+  el.textContent = logs.join('\n'); el.scrollTop = el.scrollHeight;
+  const map = { '系统语音': 'ttsLog', '锁屏朗读': 'bgLog', '音频': 'audioLog', '在线语音': 'onlineLog' };
+  if (map[cat]) {
+    const b = document.getElementById(map[cat]);
+    if (b.textContent === '等待测试…') b.textContent = '';
+    b.textContent += line + '\n'; b.scrollTop = b.scrollHeight;
+  }
+}
+function resetLogs() {
+  logs.length = 0; document.getElementById('report').textContent = '';
+  for (const id of ['ttsLog','bgLog','audioLog','onlineLog']) document.getElementById(id).textContent = '等待测试…';
+}
+function mark(id, ok) {
+  const d = document.getElementById(id); d.className = 'dot ' + (ok ? 'ok' : 'bad');
+}
+
+// ---------- environment ----------
+const ua = navigator.userAgent;
+const env = {
+  '浏览器': ua,
+  '平台': navigator.platform + ' · ' + (navigator.userAgentData?.platform || ''),
+  '屏幕': `${screen.width}×${screen.height} @${devicePixelRatio}x`,
+  '语言': navigator.language,
+  '在线': navigator.onLine ? '是' : '否',
+  '语音合成': ('speechSynthesis' in window) ? '支持' : '不支持',
+};
+document.getElementById('env').innerHTML = Object.entries(env)
+  .map(([k, v]) => `<div>${k}</div><div>${escapeHtml(String(v))}</div>`).join('');
+
+const caps = {
+  '语音合成 API': 'speechSynthesis' in window,
+  '媒体会话 MediaSession': 'mediaSession' in navigator,
+  '屏幕常亮 WakeLock': 'wakeLock' in navigator,
+  'IndexedDB': 'indexedDB' in window,
+  'Service Worker': 'serviceWorker' in navigator,
+  'WebAssembly': 'WebAssembly' in window,
+  '文件选择': 'File' in window && 'FileReader' in window,
+  'WebSocket': 'WebSocket' in window,
+};
+document.getElementById('caps').innerHTML = Object.entries(caps)
+  .map(([k, v]) => `<div>${k}</div><div>${v ? '✓ 支持' : '✕ 不支持'}</div>`).join('');
+
+// ---------- voices ----------
+let voices = [];
+function loadVoices() {
+  if (!('speechSynthesis' in window)) { mark('d-tts', false); return; }
+  voices = speechSynthesis.getVoices();
+  const zh = voices.filter(v => /^zh|cmn|yue|wuu/i.test(v.lang));
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = '';
+  const list = zh.length ? zh : voices;
+  if (!list.length) {
+    document.getElementById('voices').textContent = '还没有读到语音引擎(部分浏览器需要先点一次“朗读”才会加载)。';
+    mark('d-tts', false);
+    return;
+  }
+  for (const v of list) {
+    const o = document.createElement('option');
+    o.value = v.name; o.textContent = `${v.name} (${v.lang})${v.localService ? ' · 离线' : ' · 在线'}`;
+    sel.appendChild(o);
+  }
+  document.getElementById('voices').innerHTML =
+    `<div style="margin-bottom:6px">找到 <b>${voices.length}</b> 个声音,其中中文 <b>${zh.length}</b> 个:</div>` +
+    list.slice(0, 12).map(v => `<div class="voice-item">· ${escapeHtml(v.name)} — ${v.lang}${v.localService ? ' · 离线' : ' · 在线'}</div>`).join('');
+  mark('d-tts', zh.length > 0);
+  document.getElementById('verdict').textContent = zh.length
+    ? '系统里有中文语音,可以离线朗读。请继续做第三、四项锁屏测试。'
+    : '没有发现中文系统语音,联网时可用在线语音代替。请继续做第四、五项测试。';
+  log('环境', `voices=${voices.length}, zh=${zh.length}, names=${list.map(v=>v.name).join(' | ')}`);
+}
+loadVoices();
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+  setTimeout(loadVoices, 800); setTimeout(loadVoices, 2500);
+}
+
+function pickVoice() {
+  const name = document.getElementById('voiceSelect').value;
+  return voices.find(v => v.name === name) || voices.find(v => /^zh/i.test(v.lang));
+}
+
+const SAMPLE = '夜色渐深,窗外的风轻轻掠过树梢。忙碌了一天,现在,请把身体交给椅背,把耳朵交给我。这一刻不需要赶路,我们只是安安静静地,读完这一页。';
+let utter = null;
+
+function speakTest() {
+  if (!('speechSynthesis' in window)) return log('系统语音', '浏览器不支持 speechSynthesis');
+  stopSpeak();
+  const v = pickVoice();
+  utter = new SpeechSynthesisUtterance(SAMPLE);
+  if (v) utter.voice = v;
+  utter.lang = v?.lang || 'zh-CN';
+  utter.rate = 0.92; utter.pitch = 1.0; utter.volume = 1;
+  const t0 = performance.now();
+  utter.onstart = () => { log('系统语音', '开始朗读 voice=' + (v?.name || '默认')); mark('d-tts', true); };
+  utter.onend = () => log('系统语音', `朗读结束,耗时 ${((performance.now()-t0)/1000).toFixed(1)}s`);
+  utter.onerror = e => log('系统语音', '错误: ' + e.error);
+  utter.onpause = () => log('系统语音', '暂停');
+  utter.onresume = () => log('系统语音', '继续');
+  setTimeout(() => { if (!speechSynthesis.speaking) log('系统语音', '3 秒内没有开始发声(可能没有可用声音)'); }, 3000);
+  speechSynthesis.speak(utter);
+}
+function stopSpeak() { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+
+// ---------- background (system TTS) ----------
+let ttsBgTimer = null, ttsBgStart = 0;
+let ttsBgHiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    ttsBgHiddenAt = Date.now();
+    log('锁屏朗读', '页面进入后台(锁屏/切换)');
+  } else if (ttsBgHiddenAt) {
+    const dur = (Date.now() - ttsBgHiddenAt) / 1000;
+    log('锁屏朗读', `回到前台,后台停留 ${dur.toFixed(1)}s,speaking=${speechSynthesis.speaking}`);
+    ttsBgHiddenAt = 0;
+  }
+});
+function startTtsBg() {
+  stopSpeak(); clearInterval(ttsBgTimer);
+  if (!('speechSynthesis' in window)) return log('锁屏朗读', '不支持 speechSynthesis');
+  ttsBgStart = Date.now();
+  const text = (SAMPLE + '我们继续往下读。').repeat(3);
+  utter = new SpeechSynthesisUtterance(text);
+  const v = pickVoice(); if (v) utter.voice = v;
+  utter.lang = v?.lang || 'zh-CN'; utter.rate = 0.92; utter.pitch = 1;
+  utter.onstart = () => log('锁屏朗读', '开始,约 40 秒,请现在锁屏');
+  utter.onend = () => { log('锁屏朗读', `朗读自然结束,总耗时 ${((Date.now()-ttsBgStart)/1000).toFixed(1)}s`); mark('d-bg', true); };
+  utter.onerror = e => log('锁屏朗读', '错误: ' + e.error);
+  speechSynthesis.speak(utter);
+  ttsBgTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - ttsBgStart) / 1000);
+    document.getElementById('ttsTimer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }, 500);
+}
+
+// ---------- audio ----------
+const audio = document.getElementById('audio');
+let audioTimer = null, audioStart = 0, loopOn = false, audioHiddenAt = 0;
+const AUDIO_LOG = 'audioLog';
+audio.addEventListener('play', () => log('音频', '开始播放'));
+audio.addEventListener('error', () => log('音频', '音频错误: ' + (audio.error?.code ?? '?')));
+audio.addEventListener('ended', () => log('音频', '播放结束'));
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    if (audioHiddenAt) {
+      const dur = (Date.now() - audioHiddenAt) / 1000;
+      log('音频', `回到前台,后台 ${dur.toFixed(1)}s,paused=${audio.paused},currentTime=${audio.currentTime.toFixed(1)}`);
+      audioHiddenAt = 0;
+    }
+  }
+});
+
+function startAudioBg() {
+  loopOn = true;
+  document.querySelectorAll('button').forEach(b => { if (b.textContent.startsWith('循环')) b.textContent = '循环:开'; });
+  audio.loop = true;
+  audio.currentTime = 0;
+  audio.muted = false;
+  audio.play().then(() => {
+    log('音频', '已开始,请锁屏 20 秒');
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: '夜色渐深', artist: '听书测试', album: '锁屏播放测试',
+        artwork: []
+      });
+      try { navigator.mediaSession.setActionHandler('play', () => audio.play()); } catch (e) {}
+      try { navigator.mediaSession.setActionHandler('pause', () => audio.pause()); } catch (e) {}
+    }
+    mark('d-audio', true);
+  }).catch(e => log('音频', '播放失败: ' + e.message));
+  audioStart = Date.now();
+  clearInterval(audioTimer);
+  audioTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - audioStart) / 1000);
+    document.getElementById('audioTimer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+    if (!document.hidden) audioHiddenAt = 0;
+  }, 500);
+  audioHiddenAt = Date.now();
+}
+function toggleAudioLoop() {
+  loopOn = !loopOn; audio.loop = loopOn;
+  document.querySelectorAll('button').forEach(b => { if (b.textContent.startsWith('循环')) b.textContent = '循环:' + (loopOn ? '开' : '关'); });
+}
+function stopAudio() {
+  audio.pause(); clearInterval(audioTimer); audioTimer = null;
+  document.getElementById('audioTimer').textContent = '00:00';
+  log('音频', '已停止');
+}
+
+// ---------- online TTS ----------
+function neuralUrl(text) {
+  const host = location.hostname || '127.0.0.1';
+  const q = new URLSearchParams({ text, voice: 'zh-CN-XiaoxiaoNeural', rate: '-8', pitch: '-2' });
+  return `http://${host}:8125/tts?${q}`;
+}
+function testNeural() {
+  log('在线语音', '请求本地神经网络语音…');
+  const a = new Audio(neuralUrl('夜色渐深,窗外的风轻轻掠过树梢。希望这个声音,听起来柔和一些。我们还有时间,不急。'));
+  let started = false;
+  const t0 = performance.now();
+  a.onplaying = () => { started = true; mark('d-online', true); log('在线语音', `开始播放,耗时 ${((performance.now()-t0)/1000).toFixed(2)}s`); };
+  a.onended = () => log('在线语音', '播放结束 — 神经网络语音可用');
+  a.onerror = () => { mark('d-online', false); log('在线语音', '失败:连不上电脑上的语音服务(端口 8125)'); };
+  a.play().catch(e => log('在线语音', '播放被拒绝: ' + e.message));
+  setTimeout(() => { if (!started) log('在线语音', '8 秒内没有开始播放'); }, 8000);
+}
+function baiduUrl(text) {
+  const base = 'https://fanyi.baidu.com/gettts?lan=zh&spd=4&source=web&text=';
+  return base + encodeURIComponent(text);
+}
+function testBaidu() {
+  log('在线语音', '请求百度在线语音…');
+  const a = new Audio(baiduUrl('夜色渐深,窗外的风轻轻掠过树梢。希望这个声音听起来柔和一些。'));
+  a.crossOrigin = 'anonymous';
+  let started = false;
+  const t0 = performance.now();
+  a.oncanplay = () => log('在线语音', `可以播放,加载 ${((performance.now()-t0)/1000).toFixed(2)}s`);
+  a.onplaying = () => { started = true; mark('d-online', true); log('在线语音', '正在播放'); };
+  a.onended = () => log('在线语音', '播放结束 — 此接口可用');
+  a.onerror = () => { mark('d-online', false); log('在线语音', '失败(网络被拦截或接口不可用)'); };
+  a.play().catch(e => log('在线语音', '播放被拒绝: ' + e.message));
+  setTimeout(() => { if (!started) log('在线语音', '8 秒内没有开始播放'); }, 8000);
+}
+
+// ---------- report ----------
+function copyReport() {
+  const head = `听书能力报告\nUA: ${ua}\n时间: ${new Date().toLocaleString()}\n\n`;
+  const txt = head + logs.join('\n');
+  navigator.clipboard?.writeText(txt).then(
+    () => alert('已复制,直接发给我即可。'),
+    () => fallbackCopy(txt)
+  );
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); alert('已复制'); } catch (e) { alert('复制失败,请长按下方报告手动复制'); }
+  ta.remove();
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+log('环境', 'UA=' + ua);
+log('环境', 'zh voices=' + voices.filter(v=>/^zh/i.test(v.lang)).length);
+</script>
+</body>
+</html>

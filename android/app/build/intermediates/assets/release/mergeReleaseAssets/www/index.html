@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe6">
+<meta name="description" content="听页 — 把 PDF、Word、文本变成柔和的声音,安静地把书听完。">
+<title>听页 · 文件朗读器</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/mammoth.browser.min.js" defer></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.6v12.8c0 .5.6.9 1 .6l9.8-6.4c.4-.3.4-.9 0-1.2L9.5 5c-.4-.3-1 0-1 .6z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.4 5.2v13.6M15.6 5.2v13.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18.5 6.5v11L9.5 12z" fill="currentColor"/><path d="M6 5.5v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5.5 6.5v11L14.5 12z" fill="currentColor"/><path d="M18 5.5v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="4.6" cy="6.5" r="1.1" fill="currentColor"/><circle cx="4.6" cy="12" r="1.1" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M19.4 13.5a7.9 7.9 0 0 0 0-3l2-1.5-2-3.4-2.3 1a8 8 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.5a8 8 0 0 0-2.6 1.5l-2.3-1-2 3.4 2 1.5a7.9 7.9 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a8 8 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a8 8 0 0 0 2.6-1.5l2.3 1 2-3.4-2-1.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6L17.2 7M10.2 10.5v5.6M13.8 10.5v5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7.5v9M12 4.5v15M16 7.5v9M20 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h9.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2V4.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/><path d="M16.5 19.5H18a1.5 1.5 0 0 0 1.5-1.5V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+
+  <!-- ========== 书架 ========== -->
+  <section class="view library-view" id="view-library">
+    <header class="lib-header">
+      <div class="brand">
+        <div class="brand-mark">听</div>
+        <div class="brand-text">
+          <h1>听页</h1>
+          <p>把纸上的字,读给耳朵听</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="btn-import">
+          <svg class="ic"><use href="#i-plus"/></svg><span>导入文件</span>
+        </button>
+        <button class="round-btn" id="btn-settings" aria-label="设置">
+          <svg class="ic"><use href="#i-gear"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="lib-main" id="lib-scroll">
+      <div id="continue-wrap"></div>
+
+      <div class="shelf-head" id="shelf-head" hidden>
+        <h2>我的书架</h2>
+        <span id="book-count" class="count"></span>
+      </div>
+
+      <div class="book-grid" id="book-grid"></div>
+
+      <div class="empty-state" id="empty-state">
+        <div class="empty-visual">
+          <div class="empty-ring"></div>
+          <svg class="ic empty-book"><use href="#i-book"/></svg>
+          <div class="empty-waves">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <h2>把一叠文件,变成一段陪伴</h2>
+        <p>导入 PDF 或 Word,戴上耳机,<br>剩下的事交给听页。</p>
+        <button class="primary-btn" id="btn-import-empty">
+          <svg class="ic"><use href="#i-upload"/></svg>选择文件
+        </button>
+        <div class="empty-formats">支持 PDF · DOCX · TXT · Markdown</div>
+      </div>
+
+      <footer class="lib-footer">
+        <p>文件与阅读进度只保存在这台设备上,不会上传。</p>
+      </footer>
+    </main>
+  </section>
+
+  <!-- ========== 阅读 / 播放 ========== -->
+  <section class="view reader-view" id="view-reader" hidden>
+    <header class="reader-header">
+      <button class="round-btn ghost" id="btn-back" aria-label="返回书架">
+        <svg class="ic"><use href="#i-back"/></svg>
+      </button>
+      <div class="reader-heading">
+        <h2 id="r-title">未命名</h2>
+        <p id="r-chapter"></p>
+      </div>
+      <button class="round-btn ghost" id="btn-toc" aria-label="目录">
+        <svg class="ic"><use href="#i-list"/></svg>
+      </button>
+      <button class="round-btn ghost" id="btn-reader-settings" aria-label="阅读设置">
+        <span class="aa">Aa</span>
+      </button>
+    </header>
+
+    <div class="voice-warning" id="voice-warning" hidden>
+      <svg class="ic"><use href="#i-wave"/></svg>
+      <p id="voice-warning-text">没有找到中文系统语音。可以先用在线语音听。</p>
+      <button class="link-btn" id="btn-use-online">用在线语音</button>
+    </div>
+
+    <main class="reading" id="reading">
+      <article class="text-body" id="text"></article>
+      <div class="reading-end" id="reading-end" hidden>
+        <div class="end-mark">完</div>
+        <p>全书读完了。去窗边坐一会儿吧。</p>
+      </div>
+    </main>
+
+    <div class="player-shell" id="player-shell">
+      <div class="player">
+        <div class="player-progress">
+          <input type="range" id="progress" min="0" max="1" value="0" step="1" aria-label="阅读进度">
+        </div>
+        <div class="now-line" id="now-line">准备好了就点播放。</div>
+        <div class="player-controls">
+          <div class="left-controls">
+            <button class="ctrl-btn" id="btn-prev" aria-label="上一句">
+              <svg class="ic"><use href="#i-prev"/></svg>
+            </button>
+            <button class="play-btn" id="btn-play" aria-label="播放">
+              <svg class="ic" id="play-icon"><use href="#i-play"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btn-next" aria-label="下一句">
+              <svg class="ic"><use href="#i-next"/></svg>
+            </button>
+          </div>
+          <div class="player-chips">
+            <button class="chip" id="btn-rate">1.0×</button>
+            <button class="chip" id="btn-sleep">睡眠</button>
+            <button class="chip" id="btn-voice">
+              <svg class="ic"><use href="#i-wave"/></svg><span id="voice-chip-label">声音</span>
+            </button>
+          </div>
+        </div>
+        <div class="player-foot">
+          <span id="p-percent">0%</span>
+          <span id="p-remain"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== 遮罩与面板 ========== -->
+<div class="backdrop" id="backdrop" hidden></div>
+
+<section class="sheet" id="sheet-toc" hidden aria-modal="true" role="dialog">
+  <div class="sheet-grip"></div>
+  <header class="sheet-head">
+    <h3>目录</h3>
+    <button class="round-btn ghost sm" data-close-sheet aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="sheet-body toc-body" id="toc-list"></div>
+</section>
+
+<section class="sheet settings-sheet" id="sheet-settings" hidden aria-modal="true" role="dialog">
+  <div class="sheet-grip"></div>
+  <header class="sheet-head">
+    <h3>设置</h3>
+    <button class="round-btn ghost sm" data-close-sheet aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="sheet-body">
+
+    <div class="group">
+      <div class="group-title">声音</div>
+      <div class="row between">
+        <label for="engine-select">语音引擎</label>
+        <select id="engine-select" class="select">
+          <option value="system">系统语音(离线)</option>
+          <option value="online">在线语音 · 自然音</option>
+        </select>
+      </div>
+      <div class="row between" id="voice-row">
+        <label for="voice-select">系统声音</label>
+        <select id="voice-select" class="select wide"></select>
+      </div>
+      <div class="row between" id="online-voice-row" hidden>
+        <label for="online-voice-select">在线声音</label>
+        <select id="online-voice-select" class="select wide">
+          <option value="zh-CN-XiaoxiaoNeural">晓晓 · 温暖女声</option>
+          <option value="zh-CN-XiaoyiNeural">晓伊 · 轻快女声</option>
+          <option value="zh-CN-YunxiNeural">云希 · 温和男声</option>
+          <option value="zh-CN-YunjianNeural">云健 · 沉稳男声</option>
+          <option value="zh-CN-YunyangNeural">云扬 · 播音男声</option>
+        </select>
+      </div>
+      <p class="hint" id="voice-hint"></p>
+      <div class="row between">
+        <label for="rate-range">语速</label>
+        <div class="range-wrap"><input type="range" id="rate-range" min="0.6" max="1.5" step="0.05"><span id="rate-value" class="range-value">1.0×</span></div>
+      </div>
+      <div class="row between">
+        <label for="pitch-range">音调</label>
+        <div class="range-wrap"><input type="range" id="pitch-range" min="0.8" max="1.2" step="0.02"><span id="pitch-value" class="range-value">1.0</span></div>
+      </div>
+      <div class="row">
+        <button class="soft-btn" id="btn-preview">试听这个声音</button>
+        <button class="text-btn" id="btn-refresh-voices">重新检测系统语音</button>
+      </div>
+      <p class="hint" id="online-hint" hidden>在线语音会把正在朗读的句子发送到云端合成;没有网络时请切换回系统语音。</p>
+    </div>
+
+    <div class="group">
+      <div class="group-title">阅读</div>
+      <div class="row between">
+        <label>字号</label>
+        <div class="range-wrap"><input type="range" id="font-range" min="16" max="26" step="1"><span id="font-value" class="range-value">19</span></div>
+      </div>
+      <div class="row between">
+        <label>行距</label>
+        <div class="range-wrap"><input type="range" id="line-range" min="1.6" max="2.2" step="0.05"><span id="line-value" class="range-value">1.9</span></div>
+      </div>
+      <div class="row between">
+        <label>外观</label>
+        <div class="segmented" id="theme-seg">
+          <button data-theme-choice="auto">跟随系统</button>
+          <button data-theme-choice="light">纸白</button>
+          <button data-theme-choice="dark">夜读</button>
+        </div>
+      </div>
+      <div class="row between">
+        <label for="auto-scroll">朗读时自动滚动</label>
+        <input type="checkbox" id="auto-scroll" class="switch">
+      </div>
+      <div class="row between">
+        <label for="keep-awake">朗读时屏幕常亮</label>
+        <input type="checkbox" id="keep-awake" class="switch">
+      </div>
+      <p class="hint" id="lock-hint">锁屏后部分系统会暂停浏览器朗读。需要长时间听时,可开启屏幕常亮,或改用在线语音。</p>
+    </div>
+
+    <div class="group about">
+      <div class="group-title">关于听页</div>
+      <p class="about-text">一个安静的文件朗读器。PDF、Word、纯文本导入后,用你喜欢的嗓音慢慢读。<br>所有文件只保存在本机,不上传云端。</p>
+      <p class="about-version">版本 1.0 · 为鸿蒙平板而做</p>
+    </div>
+  </div>
+</section>
+
+<!-- 语速菜单 -->
+<div class="popover" id="pop-rate" hidden>
+  <div class="pop-title">朗读速度</div>
+  <div class="rate-options" id="rate-options"></div>
+</div>
+
+<!-- 睡眠菜单 -->
+<div class="popover" id="pop-sleep" hidden>
+  <div class="pop-title">睡眠定时</div>
+  <div class="sleep-options">
+    <button data-sleep="0">关闭</button>
+    <button data-sleep="5">5 分钟</button>
+    <button data-sleep="15">15 分钟</button>
+    <button data-sleep="30">30 分钟</button>
+    <button data-sleep="60">60 分钟</button>
+    <button data-sleep="chapter">读完本章</button>
+  </div>
+</div>
+
+<!-- 导入进度 -->
+<div class="modal" id="import-modal" hidden>
+  <div class="modal-card">
+    <div class="modal-icon"><svg class="ic"><use href="#i-book"/></svg></div>
+    <h3 id="import-title">正在导入…</h3>
+    <p id="import-desc" class="modal-desc">PDF 正在解析,请稍候</p>
+    <div class="progress-track"><div class="progress-fill" id="import-bar"></div></div>
+    <button class="primary-btn" id="import-close" hidden>知道了</button>
+  </div>
+</div>
+
+<!-- 确认 -->
+<div class="modal" id="confirm-modal" hidden>
+  <div class="modal-card">
+    <h3 id="confirm-title">确认</h3>
+    <p id="confirm-desc" class="modal-desc"></p>
+    <div class="modal-actions">
+      <button class="soft-btn" id="confirm-cancel">取消</button>
+      <button class="danger-btn" id="confirm-ok">删除</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept=".pdf,.docx,.txt,.md,.markdown" multiple hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

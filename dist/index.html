@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3eee4">
+<title>听页 · 安卓版下载</title>
+<style>
+  :root { --paper:#f3eee4; --surface:#fbf8f1; --ink:#26231e; --muted:#7d7568; --line:rgba(38,35,30,.12); --accent:#a25c35; --accent2:#7a3f22; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; padding:28px 18px 50px; background:
+      radial-gradient(900px 500px at 10% -10%, rgba(196,148,92,.16), transparent 60%), var(--paper);
+    color:var(--ink); font-family:-apple-system,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65; max-width:780px; margin-inline:auto; }
+  .brand { display:flex; align-items:center; gap:14px; margin-bottom:26px; }
+  .brand img { width:54px; height:54px; border-radius:15px; box-shadow:0 8px 20px rgba(110,60,30,.24); }
+  .brand h1 { margin:0; font-size:23px; letter-spacing:.06em; font-weight:650; }
+  .brand p { margin:2px 0 0; font-size:12.5px; color:var(--muted); }
+  .hero { background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:26px 24px;
+    box-shadow:0 16px 44px rgba(83,60,35,.08); margin-bottom:18px; }
+  .hero h2 { margin:0 0 8px; font-size:23px; letter-spacing:.02em; line-height:1.4; }
+  .hero .sub { margin:0 0 20px; color:var(--muted); font-size:14px; }
+  .spec { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .spec span { background:rgba(162,92,53,.08); color:var(--accent2); border:1px solid rgba(162,92,53,.16);
+    border-radius:999px; padding:6px 12px; font-size:12px; }
+  .download { display:flex; align-items:center; justify-content:center; gap:9px; width:100%;
+    background:linear-gradient(150deg,var(--accent),var(--accent2)); color:#fff8ee; text-decoration:none;
+    border-radius:15px; padding:16px 18px; font-size:16px; font-weight:650; letter-spacing:.02em;
+    box-shadow:0 10px 26px rgba(130,75,40,.24); transition:transform .15s; }
+  .download:active { transform:scale(.985); }
+  .download svg { width:22px; height:22px; }
+  .hint { font-size:11.5px; color:var(--muted); text-align:center; margin:10px 0 0; }
+  .grid { display:grid; grid-template-columns:1fr; gap:16px; }
+  @media (min-width:640px) { .grid { grid-template-columns:1.25fr .75fr; } }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:20px 22px; }
+  .card h3 { margin:0 0 12px; font-size:16px; letter-spacing:.03em; }
+  .steps { margin:0; padding:0; list-style:none; counter-reset:s; }
+  .steps li { position:relative; padding-left:38px; margin-bottom:14px; font-size:13.5px; color:#3b362f; }
+  .steps li::before { counter-increment:s; content:counter(s); position:absolute; left:0; top:1px;
+    width:25px; height:25px; border-radius:50%; background:rgba(162,92,53,.1); color:var(--accent);
+    font-size:12px; font-weight:700; display:grid; place-items:center; }
+  .steps li b { font-weight:650; }
+  .qr { text-align:center; }
+  .qr img { width:172px; height:172px; border-radius:14px; border:1px solid var(--line); background:var(--paper); padding:8px; }
+  .qr p { margin:10px 0 2px; font-size:12.5px; color:var(--muted); }
+  .qr code { font-size:11px; color:var(--accent2); background:rgba(162,92,53,.07); padding:4px 8px; border-radius:7px; word-break:break-all; }
+  .note { margin-top:16px; font-size:12.5px; color:var(--muted); line-height:1.8; }
+  .note b { color:#3b362f; font-weight:600; }
+  .warning { background:rgba(162,92,53,.07); border:1px solid rgba(162,92,53,.16); border-radius:14px;
+    padding:12px 14px; font-size:12.5px; color:#5a4a3a; margin-top:14px; line-height:1.75; }
+  .footer { text-align:center; font-size:11px; color:var(--muted); margin-top:30px; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <img src="icon-192.png" alt="听页">
+    <div>
+      <h1>听页 · 安卓版</h1>
+      <p>把纸上的字,读给耳朵听</p>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h2>把 PDF / Word 变成柔和的声音</h2>
+    <p class="sub">独立 APK,不依赖电脑或云端服务器。装好后,文件与进度都在手机里。</p>
+    <div class="spec">
+      <span>版本 1.0</span>
+      <span>5.6 MB</span>
+      <span>Android 8 及以上</span>
+      <span>免费</span>
+      <span>锁屏可听</span>
+    </div>
+    <a class="download" href="TingYe-1.0.apk" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+      下载 APK · 5.6 MB
+    </a>
+    <p class="hint">点击后开始下载;如果提示"此类文件可能有害",选择继续下载。</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3>安装与使用</h3>
+      <ol class="steps">
+        <li><b>下载 </b>APK 后,在通知栏或文件管理器里点开它。</li>
+        <li>系统提示"禁止安装未知应用"时,<b>按提示允许</b>浏览器/文件管理器安装;遇到 Play 保护提示,选"仍然安装"。</li>
+        <li>安装完成,打开<b>听页</b>;第一次会请求通知权限,<b>请允许</b>,锁屏控制需要它。</li>
+        <li>点"选择文件",从文件管理器导入 <b>PDF / DOCX / TXT / Markdown</b>,然后点播放。</li>
+        <li>默认声音是晓晓;在设置里可以换云希、晓伊、云健、云扬,以及语速和音调。</li>
+      </ol>
+      <div class="warning">
+        <b>小米 / HyperOS 锁屏听书更稳:</b><br>
+        设置 → 应用设置 → 应用管理 → 听页 → <b>省电策略</b> → 无限制;如果系统有"自启动/后台弹出界面",也允许。最后在最近任务里把听页<b>下拉锁定</b>。
+      </div>
+    </section>
+
+    <section class="card qr">
+      <h3>在手机上打开本页</h3>
+      <img src="qr.png" alt="下载页二维码">
+      <p>用手机相机扫码,打开下载页</p>
+      <code>http://192.168.3.14:8130/</code>
+      <p style="margin-top:12px">手机和这台电脑需在同一个 Wi-Fi。装好后就不再需要电脑。</p>
+    </section>
+  </div>
+
+  <div class="note">
+    <b>说明:</b>在线自然音会把你正在朗读的当前句子发送到微软的语音服务合成,需要联网;文稿、进度只保存在手机浏览器/应用本地,不会上传。
+    这是个人签名版,仅用于你自己的设备;以后更新请使用同一个签名文件覆盖安装。
+    <br><br>
+    <b>注意:</b>你的华为平板是 HarmonyOS 7,不能安装这个安卓 APK;平板需要网页版或鸿蒙原生版。这个包装在小米手机上。
+  </div>
+
+  <div class="footer">听页 1.0 · 2026-11-28</div>
+</body>
+</html>

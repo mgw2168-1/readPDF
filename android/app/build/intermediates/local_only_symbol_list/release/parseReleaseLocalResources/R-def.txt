@@ -1,0 +1,14 @@
+R_DEF: Internal format may change without notice
+local
+color ink
+color night
+color paper
+drawable ic_launcher
+drawable ic_next
+drawable ic_pause
+drawable ic_play
+drawable ic_prev
+drawable ic_stat
+drawable ic_stop
+string app_name
+style Theme.TingYe

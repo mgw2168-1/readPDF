@@ -1,0 +1,30 @@
+[
+    {
+        "merged": "com.tingshu.reader.app-debug-30:/drawable_ic_launcher.png.flat",
+        "source": "com.tingshu.reader.app-main-32:/drawable/ic_launcher.png"
+    },
+    {
+        "merged": "com.tingshu.reader.app-debug-30:/drawable_ic_play.xml.flat",
+        "source": "com.tingshu.reader.app-main-32:/drawable/ic_play.xml"
+    },
+    {
+        "merged": "com.tingshu.reader.app-debug-30:/drawable_ic_next.xml.flat",
+        "source": "com.tingshu.reader.app-main-32:/drawable/ic_next.xml"
+    },
+    {
+        "merged": "com.tingshu.reader.app-debug-30:/drawable_ic_pause.xml.flat",
+        "source": "com.tingshu.reader.app-main-32:/drawable/ic_pause.xml"
+    },
+    {
+        "merged": "com.tingshu.reader.app-debug-30:/drawable_ic_stop.xml.flat",
+        "source": "com.tingshu.reader.app-main-32:/drawable/ic_stop.xml"
+    },
+    {
+        "merged": "com.tingshu.reader.app-debug-30:/drawable_ic_prev.xml.flat",
+        "source": "com.tingshu.reader.app-main-32:/drawable/ic_prev.xml"
+    },
+    {
+        "merged": "com.tingshu.reader.app-debug-30:/drawable_ic_stat.xml.flat",
+        "source": "com.tingshu.reader.app-main-32:/drawable/ic_stat.xml"
+    }
+]

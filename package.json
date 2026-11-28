@@ -1,0 +1,9 @@
+{
+  "name": "tingshu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@andresaya/edge-tts": "^1.9.1"
+  }
+}

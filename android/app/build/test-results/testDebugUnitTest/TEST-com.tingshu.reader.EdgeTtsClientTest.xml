@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tingshu.reader.EdgeTtsClientTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-28T01:12:30" hostname="magongweideMacBook-Pro.local" time="2.652">
+  <properties/>
+  <testcase name="synthesizesChineseMp3" classname="com.tingshu.reader.EdgeTtsClientTest" time="2.652"/>
+  <system-out><![CDATA[TTS OK: 42048 bytes -> /var/folders/p8/yfg96ppd1c1gtkk6l5rtdjdr0000gn/T/tingshu-tts17758588034072363344/1f76f9fb123c7377770a57e476176613c307ab02.mp3
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

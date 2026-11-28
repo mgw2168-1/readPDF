@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Browser Edge TTS test</title></head>
+<body>
+<button id="go">test</button>
+<audio id="a" controls></audio>
+<pre id="log"></pre>
+<script type="module">
+import { EdgeTTS } from './vendor/edge-tts.browser.mjs';
+const log = (m) => { document.getElementById('log').textContent += m + '\n'; };
+window.runTest = async () => {
+  try {
+    log('start ' + navigator.userAgent);
+    const tts = new EdgeTTS();
+    const t0 = performance.now();
+    await tts.synthesize('夜色渐深，窗外的风轻轻掠过树梢。这是一段浏览器直连测试。', 'zh-CN-XiaoxiaoNeural', { rate: '-8%', pitch: '-2Hz' });
+    log('synth ' + Math.round(performance.now() - t0) + 'ms');
+    const raw = await tts.toRaw();
+    log('raw type=' + Object.prototype.toString.call(raw) + ' len=' + (raw?.byteLength ?? raw?.length));
+    const u8 = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
+    const blob = new Blob([u8], { type: 'audio/mpeg' });
+    const url = URL.createObjectURL(blob);
+    const a = document.getElementById('a');
+    a.src = url;
+    a.onloadedmetadata = () => log('duration=' + a.duration);
+    await a.play();
+    log('playing');
+    return { ok: true, bytes: u8.length };
+  } catch (e) {
+    log('ERR ' + e.message);
+    return { ok: false, error: e.message };
+  }
+};
+</script>
+</body></html>

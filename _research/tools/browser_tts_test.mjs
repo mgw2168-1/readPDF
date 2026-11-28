@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+const p = await b.newPage();
+p.on('pageerror', e => console.log('PAGEERR', e.message));
+p.on('console', m => { if (m.type()==='error') console.log('CONSOLE', m.text()); });
+const cdp = await p.createCDPSession();
+await cdp.send('Network.enable');
+cdp.on('Network.webSocketCreated', e => console.log('WS', e.url.slice(0,120)));
+cdp.on('Network.webSocketHandshakeResponseReceived', e => console.log('WS resp', e.response.status));
+cdp.on('Network.webSocketFrameError', e => console.log('WS frame err', e.errorMessage));
+await p.goto('http://127.0.0.1:8124/tts-browser-test.html', {waitUntil:'networkidle0'});
+const r = await p.evaluate(() => window.runTest());
+console.log('result', r);
+await new Promise(r=>setTimeout(r,1500));
+console.log(await p.evaluate(() => document.getElementById('log').textContent));
+await b.close();

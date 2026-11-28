@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141416">
+<title>听页 · 声音试听</title>
+<style>
+  :root { --bg:#141416; --card:#1f1f24; --card2:#26262d; --line:#34343d; --text:#f2f1ee; --muted:#9a9aa6; --accent:#e8b96a; --ok:#7fd1a0; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; padding:26px 18px 60px; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.6; max-width:840px; margin-inline:auto; }
+  h1 { font-size:26px; margin:0 0 6px; font-weight:600; letter-spacing:.03em; }
+  .sub { color:var(--muted); font-size:13.5px; margin:0 0 20px; line-height:1.7; }
+  .quote { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px;
+    font-size:15px; line-height:1.9; color:#ded9cf; margin-bottom:22px; }
+  .quote .label { font-size:10.5px; color:var(--muted); letter-spacing:.15em; margin-bottom:6px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px;
+    display:flex; align-items:center; gap:14px; margin-bottom:10px; transition:border-color .2s, background .2s; }
+  .item.playing { border-color:var(--accent); background:#25211b; }
+  .item button.play { width:44px; height:44px; flex:none; border-radius:50%; border:0; background:var(--accent);
+    color:#241a08; display:grid; place-items:center; cursor:pointer; font-size:16px; }
+  .item button.play:active { transform:scale(.94); }
+  .item .meta { flex:1; min-width:0; }
+  .item .name { font-size:14.5px; font-weight:600; }
+  .item .desc { font-size:12px; color:var(--muted); margin-top:2px; }
+  .item .state { font-size:11px; color:var(--accent); flex:none; min-width:44px; text-align:right; }
+  .item .state.ok { color:var(--ok); }
+  .note { font-size:12px; color:var(--muted); margin-top:24px; line-height:1.8; border-top:1px solid var(--line); padding-top:16px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .stop { border:1px solid var(--line); background:var(--card2); color:var(--text); border-radius:999px; padding:8px 14px; font-size:12.5px; cursor:pointer; }
+  .loading { display:inline-block; width:14px; height:14px; border:2px solid rgba(36,26,8,.3); border-top-color:#241a08; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .wave { display:flex; gap:2px; align-items:center; height:16px; }
+  .wave i { width:2px; background:var(--accent); border-radius:2px; animation:w 1s ease-in-out infinite; }
+  .wave i:nth-child(1){height:6px;animation-delay:0s}.wave i:nth-child(2){height:12px;animation-delay:.12s}.wave i:nth-child(3){height:9px;animation-delay:.24s}.wave i:nth-child(4){height:14px;animation-delay:.36s}
+  @keyframes w { 0%,100%{transform:scaleY(.5)} 50%{transform:scaleY(1)} }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h1>声音的样子</h1>
+    <button class="stop" onclick="stopAll()">停止</button>
+  </div>
+  <p class="sub">同一段文字,不同的读法。挑一个你最想让它读完整本书的声音。</p>
+
+  <div class="quote">
+    <div class="label">试听文本</div>
+    夜里,她轻轻合上书。窗外的风停了,屋子里只剩下钟摆的声音。"不急,"她对自己说,"我们还有一整个夜晚。"
+  </div>
+
+  <div id="list"></div>
+
+  <p class="note">说明:以上都来自微软 Edge 神经网络语音(免费额度内的最高水准),只能调语速、音调、停顿和声音本身,无法调用付费的"情感/风格"参数。如果仍然觉得像播音,下一步可以接入支持情感的大模型语音(如豆包/讯飞/ MiniMax),但那需要你注册一个语音服务账号并提供密钥;我可以把接口接进来。</p>
+
+<script>
+const TEXT = '夜里,她轻轻合上书。窗外的风停了,屋子里只剩下钟摆的声音。“不急,”她对自己说,“我们还有一整个夜晚。”';
+const SENTENCES = (TEXT.match(/[^。!?…]*[。!?…][”’」』】)]?/g) || [TEXT]).map(s => s.trim()).filter(Boolean);
+
+const SAMPLES = [
+  { key:'x1', name:'晓晓 · 自然', desc:'现在的默认:温和女声, -8% 语速', voice:'zh-CN-XiaoxiaoNeural', rate:-8, pitch:-2 },
+  { key:'x2', name:'晓晓 · 温柔慢读', desc:'更慢一点,音调更低,像在耳边', voice:'zh-CN-XiaoxiaoNeural', rate:-20, pitch:-4 },
+  { key:'x3', name:'晓晓 · 很慢', desc:'-28%,适合睡前', voice:'zh-CN-XiaoxiaoNeural', rate:-28, pitch:-4 },
+  { key:'x4', name:'晓晓 · 接近日常', desc:'+5%,更像平时说话的节奏', voice:'zh-CN-XiaoxiaoNeural', rate:5, pitch:-1 },
+  { key:'y1', name:'云希 · 讲故事', desc:'温和男声,叙事感更强', voice:'zh-CN-YunxiNeural', rate:-14, pitch:-2 },
+  { key:'y2', name:'云希 · 原速', desc:'不疾不徐的日常语速', voice:'zh-CN-YunxiNeural', rate:0, pitch:-1 },
+  { key:'ya', name:'晓伊 · 轻快', desc:'年轻女声,语速自然', voice:'zh-CN-XiaoyiNeural', rate:-8, pitch:0 },
+  { key:'j1', name:'云健 · 沉稳', desc:'低沉的男声, -14%', voice:'zh-CN-YunjianNeural', rate:-14, pitch:-3 },
+  { key:'yb', name:'云扬 · 播音', desc:'清晰的标准播音腔', voice:'zh-CN-YunyangNeural', rate:-8, pitch:-2 },
+  { key:'xb', name:'晓晓 · 分句呼吸', desc:'一句一句读,句间留白 700ms', voice:'zh-CN-XiaoxiaoNeural', rate:-18, pitch:-3, pause:true },
+];
+
+const host = location.hostname || '127.0.0.1';
+const BASE = `http://${host}:8125/tts`;
+let current = null, token = 0;
+
+function url(text, s) {
+  const q = new URLSearchParams({ text, voice:s.voice, rate:String(s.rate), pitch:String(s.pitch) });
+  return BASE + '?' + q;
+}
+
+const list = document.getElementById('list');
+for (const s of SAMPLES) {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.id = 'item-' + s.key;
+  el.innerHTML = `<button class="play" aria-label="播放"><span>▶</span></button>
+    <div class="meta"><div class="name"></div><div class="desc"></div></div>
+    <div class="state"></div>`;
+  el.querySelector('.name').textContent = s.name;
+  el.querySelector('.desc').textContent = s.desc;
+  el.querySelector('.play').addEventListener('click', () => playSample(s, el));
+  list.appendChild(el);
+}
+
+function setState(el, text, cls) {
+  const st = el.querySelector('.state');
+  st.textContent = text || '';
+  st.className = 'state ' + (cls || '');
+}
+function stopAll() {
+  token++;
+  if (current) { try { current.pause(); } catch {} current = null; }
+  document.querySelectorAll('.item').forEach(el => el.classList.remove('playing'));
+  document.querySelectorAll('.state').forEach(st => { if (st.textContent !== '完成') st.textContent = ''; });
+}
+function markPlaying(key) {
+  document.querySelectorAll('.item').forEach(el => el.classList.toggle('playing', el.id === 'item-' + key));
+}
+
+async function playSample(s, el) {
+  stopAll();
+  const my = ++token;
+  markPlaying(s.key);
+  el.querySelector('.play').innerHTML = '<span class="loading"></span>';
+  try {
+    if (s.pause) {
+      for (let i = 0; i < SENTENCES.length; i++) {
+        if (my !== token) return;
+        setState(el, `朗读 ${i+1}/${SENTENCES.length}`);
+        await playOne(url(SENTENCES[i], s), my);
+        if (my !== token) return;
+        await new Promise(r => setTimeout(r, 700));
+      }
+    } else {
+      setState(el, '加载中');
+      const a = new Audio(url(TEXT, s));
+      current = a;
+      await new Promise((resolve, reject) => {
+        a.oncanplay = () => setState(el, '');
+        a.onplaying = () => { setState(el, '播放中'); el.classList.add('playing'); };
+        a.onended = resolve;
+        a.onerror = () => reject(new Error('加载失败'));
+        a.play().catch(reject);
+      });
+    }
+    setState(el, '完成', 'ok');
+  } catch (e) {
+    setState(el, '失败');
+  } finally {
+    if (token === my) markPlaying(null);
+    el.querySelector('.play').innerHTML = '<span>▶</span>';
+  }
+}
+
+function playOne(u, my) {
+  return new Promise((resolve, reject) => {
+    const a = new Audio(u);
+    current = a;
+    a.onended = resolve;
+    a.onerror = () => reject(new Error('加载失败'));
+    a.play().catch(reject);
+    if (my !== token) { a.pause(); resolve(); }
+  });
+}
+</script>
+</body>
+</html>

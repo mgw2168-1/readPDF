@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--no-sandbox'], defaultViewport:{width:820,height:1180,deviceScaleFactor:1.4}});
+const p = await b.newPage();
+await p.goto('http://192.168.3.14:8123/lab.html', {waitUntil:'networkidle0'});
+await new Promise(r=>setTimeout(r,500));
+console.log('items', await p.evaluate(()=>document.querySelectorAll('.item').length));
+await p.screenshot({path:'/Users/mgw/Desktop/readPDF/_research/shots/30-lab.png'});
+await p.evaluate(()=>window.scrollTo(0,600));
+await new Promise(r=>setTimeout(r,300));
+await p.screenshot({path:'/Users/mgw/Desktop/readPDF/_research/shots/31-lab2.png'});
+await b.close();
