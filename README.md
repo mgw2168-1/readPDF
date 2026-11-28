@@ -2,6 +2,8 @@
 
 把 PDF、Word、TXT 变成柔和的声音,安静地把书听完。有**独立安卓 APK**(小米手机)和**网页版**(华为鸿蒙平板/浏览器)两种形态。
 
+> 技术栈、架构、构建与维护手册见 **[ARCHITECTURE.md](ARCHITECTURE.md)**。
+
 ## 当前交付（2026-11-28）
 
 - **小米手机（HyperOS）**：独立 APK，`dist/TingYe-1.0.apk`（5.6 MB，自签名）。
@@ -125,5 +127,5 @@ _research/
 - 播放条固定在底部,字号、目录、睡眠都在一只手能碰到的位置。
 - 纸白 / 夜读两套配色,跟随系统切换。
 
-![首页](image/desktop.jpg)
-![阅读页](image/detail.jpg)
+<img src="./image/desktop.jpg" width="300" alt="手机截屏">
+<img src="./image/detail.jpg" width="300" alt="手机截屏">
